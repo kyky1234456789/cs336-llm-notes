@@ -111,12 +111,12 @@ $$
 
 **Softmax 数值稳定性**：
 $$
-\text{softmax}(v)_i = \frac{\exp(v_i)}{\sum_{j=1}^{n} \exp(v_j)}
+\operatorname{softmax}(v)_i = \frac{\exp(v_i)}{\sum_{j=1}^{n} \exp(v_j)}
 $$
 
 通过减去最大值防止溢出：
 $$
-\text{stable\_softmax}(v)_i = \frac{\exp(v_i - \max(v))}{\sum_{j=1}^{n} \exp(v_j - \max(v))}
+\operatorname{stable\_softmax}(v)_i = \frac{\exp(v_i - \max(v))}{\sum_{j=1}^{n} \exp(v_j - \max(v))}
 $$
 
 **注意力掩码（Masking）**：给定布尔掩码 $M \in \{\text{True}, \text{False}\}^{n \times m}$，True 表示允许注意力流动。计算时将掩码为 False 位置的 pre-softmax 值置为 $-\infty$，使 softmax 后对应的注意力概率为 0。
@@ -220,10 +220,10 @@ $$
 
 ### 7.1 交叉熵损失
 
-给定长度为 $m+1$ 的序列 $x$，模型定义概率分布 $p_\theta(x_{i+1} | x_{1:i})$。Transformer 为每个位置 $i$ 输出 logits $o_i \in \mathbb{R}^{\text{vocab\_size}}$：
+给定长度为 $m+1$ 的序列 $x$，模型定义概率分布 $p_\theta(x_{i+1} | x_{1:i})$。Transformer 为每个位置 $i$ 输出 logits $o_i \in \mathbb{R}^{\mathrm{vocab\_size}}$：
 
 $$
-p(x_{i+1} | x_{1:i}) = \text{softmax}(o_i)[x_{i+1}] = \frac{\exp(o_i[x_{i+1}])}{\sum_{a=1}^{\text{vocab\_size}} \exp(o_i[a])}
+p(x_{i+1} | x_{1:i}) = \operatorname{softmax}(o_i)[x_{i+1}] = \frac{\exp(o_i[x_{i+1}])}{\sum_{a=1}^{\mathrm{vocab\_size}} \exp(o_i[a])}
 $$
 
 经验损失（对数据集 $D$）：
@@ -295,7 +295,10 @@ $$
 每一步从模型获取序列最后位置的 next-token 概率分布，采样一个 token，追加到输入序列：
 
 $$
-P(x_{t+1} = i | x_{1:t}) = \frac{\exp(v_i)}{\sum_j \exp(v_j)}, \quad v = \text{TransformerLM}(x_{1:t})_t \in \mathbb{R}^{\text{vocab\_size}}
+\begin{aligned}
+P(x_{t+1} = i \mid x_{1:t}) &= \frac{\exp(v_i)}{\sum_{j} \exp(v_j)}, \\
+v &= \operatorname{TransformerLM}(x_{1:t})_t \in \mathbb{R}^{\mathrm{vocab\_size}}
+\end{aligned}
 $$
 
 重复直到生成结束标记（如 `<|endoftext|>`）或达到最大长度。
@@ -305,7 +308,7 @@ $$
 引入温度参数 $\tau$ 控制分布平滑度：
 
 $$
-\text{softmax}(v, \tau)_i = \frac{\exp(v_i / \tau)}{\sum_j \exp(v_j / \tau)}
+\operatorname{softmax}(v, \tau)_i = \frac{\exp(v_i / \tau)}{\sum_{j} \exp(v_j / \tau)}
 $$
 
 - $\tau \to 0$：分布退化为 one-hot（贪心解码）
